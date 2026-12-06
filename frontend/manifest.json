@@ -1,0 +1,16 @@
+{
+  "name": "DHENORA \u2013 Premium Desi Cow Ghee",
+  "short_name": "DHENORA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A221C",
+  "theme_color": "#0A221C",
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

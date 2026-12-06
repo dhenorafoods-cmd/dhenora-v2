@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DHENORA Customer Support</title>
+<link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/storefront.css">
+<style>
+.support-shell{max-width:900px;margin:48px auto;padding:24px}.support-card{background:var(--card,#fff);border:1px solid var(--border,#e5e5e5);border-radius:16px;padding:22px;margin:16px 0}.support-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.support-shell input,.support-shell select,.support-shell textarea{width:100%;padding:12px;border:1px solid var(--border,#ddd);border-radius:9px;margin:6px 0 14px}.support-shell button{padding:12px 18px;border:0;border-radius:9px;cursor:pointer}.ticket-row{padding:12px 0;border-bottom:1px solid var(--border,#eee)}.muted{opacity:.7;font-size:.9rem}@media(max-width:600px){.support-grid{grid-template-columns:1fr}.support-shell{margin:16px auto;padding:14px}}
+</style>
+</head>
+<body>
+<main class="support-shell">
+  <a href="/index.html">← Back to DHENORA</a>
+  <h1>Customer Support</h1><p class="muted">Create a support ticket and follow your request from your DHENORA account.</p>
+  <section class="support-card" id="loginNotice" hidden><h3>Sign in required</h3><p>Please sign in to your DHENORA account before creating or viewing support tickets.</p><a href="/index.html#account">Open my account</a></section>
+  <section class="support-card" id="newTicket" hidden>
+    <h2>Create a ticket</h2>
+    <label>Subject</label><input id="subject" maxlength="120" placeholder="How can we help?">
+    <div class="support-grid"><div><label>Category</label><select id="category"><option>Order</option><option>Payment</option><option>Wallet</option><option>Delivery</option><option>Product</option><option>Other</option></select></div></div>
+    <label>Message</label><textarea id="message" rows="5" maxlength="3000" placeholder="Describe your question or issue (minimum 10 characters)"></textarea>
+    <button id="submitTicket">Submit ticket</button><p id="formMessage" class="muted" role="status"></p>
+  </section>
+  <section class="support-card" id="ticketList" hidden><h2>My support tickets</h2><div id="tickets">Loading…</div></section>
+</main>
+<script src="/js/support.js"></script>
+</body></html>
