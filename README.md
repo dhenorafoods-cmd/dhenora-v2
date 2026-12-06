@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DHENORA V2 — Integrated staging package (deploy-ready)
 
 Customer storefront + Express API + Supabase migrations for DHENORA.
@@ -33,3 +34,6 @@ cd backend && npm install && npm test
 ```
 
 Seven pure unit tests (referral + wallet checkout) should pass without external services.
+=======
+# dhenora-v2
+>>>>>>> a2e253e58af0e97274294144f5ff63f500fb5c0f
