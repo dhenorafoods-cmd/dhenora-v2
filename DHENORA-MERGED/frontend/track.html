@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order | Dhenora</title>
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/storefront.css">
+</head>
+<body>
+<header>
+  <div class="logo-area" onclick="location.href='/index.html'"><img src="/assets/logo.png" alt="Dhenora"></div>
+  <div class="header-wordmark" onclick="location.href='/index.html'"><img src="/assets/logo-wordmark.png" alt="DHENORA" class="wordmark-img"></div>
+  <div class="header-actions"><a href="/index.html#shop" class="lang-toggle" style="text-decoration:none;">Shop</a></div>
+</header>
+<nav class="desktop-nav">
+  <a href="/index.html">Home</a>
+  <a href="/index.html#shop">Shop</a>
+  <a href="/track.html" class="active">Track Order</a>
+  <a href="/contact.html">Contact</a>
+  <a href="/support.html">Support</a>
+</nav>
+<div class="page-hero">
+  <h1 data-en="Track Order" data-kn="ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್" data-hi="ऑर्डर ट्रैक">Track Order</h1>
+  <p data-en="Enter order ID and the mobile number used at checkout" data-kn="ಆರ್ಡರ್ ID ಮತ್ತು ಚೆಕ್‌ಔಟ್‌ನಲ್ಲಿ ಬಳಸಿದ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ" data-hi="ऑर्डर ID और चेकआउट पर उपयोग किया गया मोबाइल नंबर दर्ज करें">Enter order ID and the mobile number used at checkout</p>
+</div>
+<div class="container" style="max-width:520px;margin:0 auto;padding:24px 5%;">
+  <div class="form-group"><label>Order ID</label><input id="track-id" placeholder="e.g. DHN…" autocomplete="off"></div>
+  <div class="form-group"><label>Mobile (10 digits)</label><input id="track-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Registered phone" autocomplete="tel"></div>
+  <button class="btn-primary" style="width:100%;" onclick="trackOrder()" data-en="Track" data-kn="ಟ್ರ್ಯಾಕ್" data-hi="ट्रैक">Track</button>
+  <div id="track-result" style="margin-top:20px;"></div>
+</div>
+<script src="/js/config.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/storefront/i18n.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){if(typeof applyLanguage==="function")applyLanguage((state&&state.lang)||"en");});</script>
+<script>
+async function trackOrder() {
+  const id = (document.getElementById('track-id').value || '').trim();
+  const phone = (document.getElementById('track-phone').value || '').replace(/\D/g, '').slice(-10);
+  const out = document.getElementById('track-result');
+  if (!id) return showToast('Enter order ID', true);
+  if (!/^[6-9]\d{9}$/.test(phone)) return showToast('Enter a valid 10-digit Indian mobile number', true);
+  out.innerHTML = 'Looking up…';
+  try {
+    const data = await apiFetch('/orders/track?orderId=' + encodeURIComponent(id) + '&phone=' + encodeURIComponent(phone));
+    const o = data.order || data;
+    const history = Array.isArray(o.statusHistory) ? o.statusHistory : [];
+    const histHtml = history.length
+      ? '<ul style="margin:12px 0 0;padding-left:18px;">' + history.map(function (h) {
+          const label = typeof h === 'string' ? h : ((h.status || '') + (h.at ? ' · ' + h.at : '') + (h.note ? ' — ' + h.note : ''));
+          return '<li>' + esc(label) + '</li>';
+        }).join('') + '</ul>'
+      : '';
+    const tracking = o.tracking ? ('<p style="margin-top:8px;"><strong>Tracking:</strong> ' + esc(typeof o.tracking === 'string' ? o.tracking : JSON.stringify(o.tracking)) + '</p>') : '';
+    out.innerHTML =
+      '<div class="order-card">' +
+      '<strong>' + esc(o.status || 'Found') + '</strong>' +
+      '<p style="margin:8px 0 0;">Order <b>' + esc(o.id || id) + '</b>' + (o.date ? ' · ' + esc(o.date) : '') + '</p>' +
+      (o.total != null ? '<p>Total: ₹' + esc(String(o.total)) + '</p>' : '') +
+      (o.shippingProvider || o.shippingMode ? '<p>Shipping: ' + esc([o.shippingProvider, o.shippingMode, o.shippingStatus].filter(Boolean).join(' · ')) + '</p>' : '') +
+      tracking + histHtml +
+      '</div>';
+  } catch (e) {
+    out.innerHTML = '<p class="empty-state">' + esc(e.message || 'Order not found') + '</p>';
+  }
+}
+</script>
+</body>
+</html>

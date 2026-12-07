@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Tickets | Dhenora</title>
+<meta name="description" content="Create and track DHENORA support tickets for orders, delivery, payments, and product questions.">
+<meta name="theme-color" content="#0A221C">
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/storefront.css">
+<style>
+  .support-layout { display:grid; grid-template-columns:1fr; gap:20px; max-width:960px; margin:0 auto; padding:24px 5% 48px; }
+  @media (min-width:900px){ .support-layout { grid-template-columns: 1.1fr 0.9fr; } }
+  .card-box { background:#fff; border:1px solid rgba(10,34,28,.08); border-radius:16px; padding:20px; box-shadow:0 8px 24px rgba(10,34,28,.04); }
+  .ticket-item { border:1px solid rgba(10,34,28,.1); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer; transition:.15s; }
+  .ticket-item:hover, .ticket-item.active { border-color:var(--gold,#C9A227); background:rgba(201,162,39,.06); }
+  .ticket-meta { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#666; margin-top:6px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:#eee; }
+  .badge.Open { background:#e8f5e9; color:#1b5e20; }
+  .badge.In\ progress, .badge.In-progress { background:#fff8e1; color:#f57f17; }
+  .badge.Resolved { background:#e3f2fd; color:#0d47a1; }
+  .badge.Closed { background:#f5f5f5; color:#616161; }
+  .msg-list { max-height:360px; overflow:auto; display:flex; flex-direction:column; gap:10px; margin:12px 0; }
+  .msg { padding:10px 12px; border-radius:12px; max-width:90%; white-space:pre-wrap; word-break:break-word; font-size:14px; }
+  .msg.customer { align-self:flex-end; background:rgba(10,34,28,.08); }
+  .msg.admin { align-self:flex-start; background:rgba(201,162,39,.15); }
+  .msg small { display:block; opacity:.65; font-size:11px; margin-top:4px; }
+  .auth-gate { text-align:center; padding:40px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-area" onclick="location.href='/index.html'"><img src="/assets/logo.png" alt="Dhenora"></div>
+  <div class="header-wordmark" onclick="location.href='/index.html'"><img src="/assets/logo-wordmark.png" alt="DHENORA" class="wordmark-img"></div>
+  <div class="header-actions"><a href="/index.html" class="lang-toggle" style="text-decoration:none;">Shop</a></div>
+</header>
+<nav class="desktop-nav">
+  <a href="/index.html">Home</a>
+  <a href="/index.html#shop">Shop</a>
+  <a href="/track.html">Track Order</a>
+  <a href="/contact.html">Contact</a>
+  <a href="/support.html" class="active">Support</a>
+</nav>
+
+<div class="page-hero">
+  <h1>Support</h1>
+  <p>Create a ticket or continue an existing conversation</p>
+</div>
+
+<div class="support-layout">
+  <div class="card-box" id="list-panel">
+    <div class="auth-gate" id="auth-gate" style="display:none;">
+      <p style="margin-bottom:16px;">Sign in to create and view support tickets.</p>
+      <a class="btn-primary" href="/index.html" onclick="try{sessionStorage.setItem('dhenora_open_auth','1')}catch(e){}">Sign in</a>
+      <p style="margin-top:16px;font-size:14px;">Or message us on <a id="wa-link" href="#" target="_blank" rel="noopener">WhatsApp</a>.</p>
+    </div>
+    <div id="tickets-wrap" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:18px;">Your tickets</h2>
+        <button class="btn-primary" type="button" onclick="showCreateForm()" style="padding:8px 14px;font-size:13px;">New ticket</button>
+      </div>
+      <div id="ticket-list"><p class="empty-state">Loading…</p></div>
+    </div>
+  </div>
+
+  <div class="card-box" id="detail-panel">
+    <div id="create-form">
+      <h2 style="margin-top:0;font-size:18px;">New support ticket</h2>
+      <div class="form-group"><label>Subject</label><input id="su-subject" maxlength="120" placeholder="Short summary"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="su-category">
+          <option>Order</option><option>Payment</option><option>Wallet</option>
+          <option>Delivery</option><option>Product</option><option selected>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea id="su-message" rows="5" maxlength="3000" placeholder="Describe the issue (min 10 characters)"></textarea></div>
+      <button class="btn-primary" type="button" id="su-create-btn" onclick="createTicket()" style="width:100%;">Submit ticket</button>
+    </div>
+
+    <div id="thread-view" style="display:none;">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+        <div>
+          <h2 id="thread-title" style="margin:0 0 6px;font-size:18px;">Ticket</h2>
+          <span class="badge" id="thread-status">Open</span>
+        </div>
+        <button type="button" class="lang-toggle" onclick="showCreateForm()">Back</button>
+      </div>
+      <div class="msg-list" id="thread-messages"></div>
+      <div class="form-group" style="margin-bottom:8px;"><textarea id="su-reply" rows="3" maxlength="3000" placeholder="Write a reply…"></textarea></div>
+      <button class="btn-primary" type="button" id="su-reply-btn" onclick="sendReply()" style="width:100%;">Send reply</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/config.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/storefront/i18n.js"></script>
+<script>
+(function () {
+  let activeTicketId = null;
+  const cfg = window.DHENORA_CONFIG || {};
+  const wa = cfg.SUPPORT_WA || 'https://wa.me/message/2B2AH7JDPJPPF1';
+  const waLink = document.getElementById('wa-link');
+  if (waLink) waLink.href = wa;
+
+  function isSignedIn() {
+    return !!(localStorage.getItem('dhenora_auth_token') && state && state.user);
+  }
+
+  function statusClass(s) {
+    return String(s || 'Open').replace(/\s+/g, '-');
+  }
+
+  async function boot() {
+    if (!isSignedIn()) {
+      document.getElementById('auth-gate').style.display = 'block';
+      document.getElementById('tickets-wrap').style.display = 'none';
+      document.getElementById('detail-panel').style.opacity = '0.45';
+      document.getElementById('detail-panel').style.pointerEvents = 'none';
+      return;
+    }
+    document.getElementById('auth-gate').style.display = 'none';
+    document.getElementById('tickets-wrap').style.display = 'block';
+    document.getElementById('detail-panel').style.opacity = '1';
+    document.getElementById('detail-panel').style.pointerEvents = 'auto';
+    await loadTickets();
+  }
+
+  async function loadTickets() {
+    const list = document.getElementById('ticket-list');
+    list.innerHTML = '<p class="empty-state">Loading…</p>';
+    try {
+      const data = await apiFetch('/support/tickets');
+      const tickets = data.tickets || [];
+      if (!tickets.length) {
+        list.innerHTML = '<p class="empty-state">No tickets yet. Create one on the right.</p>';
+        return;
+      }
+      list.innerHTML = tickets.map((t) => {
+        const active = t.id === activeTicketId ? ' active' : '';
+        return '<div class="ticket-item' + active + '" data-id="' + esc(t.id) + '">' +
+          '<div><strong>' + esc(t.subject || 'Ticket') + '</strong></div>' +
+          '<div class="ticket-meta"><span class="badge ' + statusClass(t.status) + '">' + esc(t.status || 'Open') + '</span>' +
+          '<span>' + esc((t.updated_at || t.created_at || '').slice(0, 16).replace('T', ' ')) + '</span></div></div>';
+      }).join('');
+      list.querySelectorAll('.ticket-item').forEach((el) => {
+        el.addEventListener('click', () => openTicket(el.getAttribute('data-id'), el.querySelector('strong').textContent, el.querySelector('.badge').textContent));
+      });
+    } catch (e) {
+      list.innerHTML = '<p class="empty-state">' + esc(e.message || 'Could not load tickets') + '</p>';
+    }
+  }
+
+  window.showCreateForm = function () {
+    activeTicketId = null;
+    document.getElementById('create-form').style.display = 'block';
+    document.getElementById('thread-view').style.display = 'none';
+    loadTickets();
+  };
+
+  window.createTicket = async function () {
+    if (!isSignedIn()) return showToast('Please sign in first', true);
+    const subject = document.getElementById('su-subject').value.trim();
+    const category = document.getElementById('su-category').value;
+    const message = document.getElementById('su-message').value.trim();
+    if (subject.length < 4) return showToast('Subject must be at least 4 characters', true);
+    if (message.length < 10) return showToast('Message must be at least 10 characters', true);
+    const btn = document.getElementById('su-create-btn');
+    btn.disabled = true;
+    try {
+      const res = await apiFetch('/support/tickets', {
+        method: 'POST',
+        body: { subject, category, message }
+      });
+      document.getElementById('su-subject').value = '';
+      document.getElementById('su-message').value = '';
+      showToast('Ticket created');
+      const t = res.ticket || {};
+      await loadTickets();
+      if (t.id) await openTicket(t.id, t.subject || subject, t.status || 'Open');
+    } catch (e) {
+      showToast(e.message || 'Could not create ticket', true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  window.openTicket = async function (id, title, status) {
+    activeTicketId = id;
+    document.getElementById('create-form').style.display = 'none';
+    document.getElementById('thread-view').style.display = 'block';
+    document.getElementById('thread-title').textContent = title || 'Ticket';
+    const st = document.getElementById('thread-status');
+    st.textContent = status || 'Open';
+    st.className = 'badge ' + statusClass(status);
+    const box = document.getElementById('thread-messages');
+    box.innerHTML = '<p class="empty-state">Loading messages…</p>';
+    try {
+      const data = await apiFetch('/support/tickets/' + encodeURIComponent(id) + '/messages');
+      const messages = data.messages || [];
+      if (!messages.length) {
+        box.innerHTML = '<p class="empty-state">No messages yet.</p>';
+      } else {
+        box.innerHTML = messages.map((m) => {
+          const role = m.sender_role === 'admin' ? 'admin' : 'customer';
+          return '<div class="msg ' + role + '">' + esc(m.message) +
+            '<small>' + esc(role) + ' · ' + esc((m.created_at || '').slice(0, 16).replace('T', ' ')) + '</small></div>';
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+      await loadTickets();
+    } catch (e) {
+      box.innerHTML = '<p class="empty-state">' + esc(e.message || 'Could not load messages') + '</p>';
+    }
+  };
+
+  window.sendReply = async function () {
+    if (!activeTicketId) return;
+    const el = document.getElementById('su-reply');
+    const message = el.value.trim();
+    if (message.length < 2) return showToast('Enter a reply', true);
+    const btn = document.getElementById('su-reply-btn');
+    btn.disabled = true;
+    try {
+      await apiFetch('/support/tickets/' + encodeURIComponent(activeTicketId) + '/messages', {
+        method: 'POST',
+        body: { message }
+      });
+      el.value = '';
+      showToast('Reply sent');
+      await openTicket(activeTicketId, document.getElementById('thread-title').textContent, document.getElementById('thread-status').textContent);
+    } catch (e) {
+      showToast(e.message || 'Could not send reply', true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
