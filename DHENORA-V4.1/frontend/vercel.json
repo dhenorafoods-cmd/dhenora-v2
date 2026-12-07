@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://dhenora-api.onrender.com/api/$1"
+      "destination": "https://dhenora-v2.onrender.com/api/$1"
     }
   ],
   "headers": [
