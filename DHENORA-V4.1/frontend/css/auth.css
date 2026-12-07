@@ -1,0 +1,43 @@
+/* Storefront Google Sign-In & Password Strength UI */
+.btn-google-pill{width:100%;height:46px;background:#ffffff;color:#1f1f1f;border:1px solid #dadce0;border-radius:9999px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--body);font-size:0.94rem;font-weight:500;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.08);transition:background 0.2s,box-shadow 0.2s,transform 0.15s;touch-action:manipulation;}
+.btn-google-pill:hover{background:#f8f9fa;box-shadow:0 2px 6px rgba(0,0,0,0.12);}
+.btn-google-pill:active{transform:scale(0.985);}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:44px;}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:50%;}
+.pw-toggle:hover{color:var(--gold);}
+.pw-helper{margin:-4px 0 14px;}
+.pw-meter{height:5px;background:var(--border);border-radius:5px;overflow:hidden;}
+.pw-meter span{display:block;height:100%;width:0;background:#c0392b;transition:width .25s,background .25s;}
+.pw-meter-row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px;}
+.pw-meter-row .lbl{font-size:.72rem;font-weight:700;color:var(--muted);}
+.pw-rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;}
+.pw-rules li{font-size:.7rem;color:var(--muted);}
+.pw-rules li::before{content:"○ ";}
+.pw-rules li.ok{color:#2e7d32;}
+.pw-rules li.ok::before{content:"✓ ";font-weight:700;}
+.pw-match{font-size:.72rem;font-weight:600;margin-top:6px;min-height:1em;}
+.pw-match.ok{color:#2e7d32;}
+.pw-match.bad{color:#c0392b;}
+.otp-link{background:none;border:none;color:var(--gold);font-weight:700;font-size:.75rem;cursor:pointer;}
+.otp-link:disabled{color:var(--muted);cursor:default;}
+.opt-tag{text-transform:none;font-weight:500;letter-spacing:0;}
+
+/* Admin Authentication Gate */
+.gate{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#143D32,#0B1310 70%);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000;}
+.gate-box{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:40px 32px;width:100%;max-width:400px;text-align:center;box-shadow:var(--sh-lg);position:relative;overflow:hidden;}
+.gate-box::before{content:'';position:absolute;top:-40%;right:-20%;width:280px;height:280px;background:radial-gradient(circle,rgba(197,160,89,0.18),transparent 65%);border-radius:50%;pointer-events:none;}
+.gate-logo{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);position:relative;z-index:1;}
+.gate-logo img{width:44px;height:44px;object-fit:contain;}
+.gate h1{font-family:var(--heading);font-size:1.6rem;color:var(--text);margin-bottom:6px;font-weight:500;position:relative;z-index:1;}
+.gate p{color:var(--muted);font-size:.85rem;margin-bottom:24px;position:relative;z-index:1;}
+.gate-fields{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;}
+.gate input{width:100%;padding:13px 14px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);border-radius:var(--r);font-size:.95rem;outline:none;transition:.2s;}
+.gate input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,160,89,0.15);}
+.gate button{width:100%;margin-top:16px;padding:14px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--r);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;transition:.25s;position:relative;z-index:1;}
+.gate button:hover:not(:disabled){background:var(--gold-l);transform:translateY(-1px);}
+.gate button:disabled{opacity:.6;cursor:not-allowed;}
+.gate-hint{margin-top:16px;font-size:.72rem;color:var(--dim);position:relative;z-index:1;}
+.gate-err{color:var(--danger);font-size:.78rem;margin-top:10px;min-height:1em;position:relative;z-index:1;}
