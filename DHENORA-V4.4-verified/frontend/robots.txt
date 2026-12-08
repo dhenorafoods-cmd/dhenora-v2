@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /reset-password.html
+Disallow: /track.html
+
+Sitemap: https://www.dhenora.in/sitemap.xml

@@ -1,0 +1,155 @@
+# Render Blueprint (optional). You can also create the Web Service + Cron Job
+# manually in the Render dashboard. Root directory for this service: backend/
+
+services:
+  - type: web
+    name: dhenora-api
+    runtime: node
+    plan: starter
+    # Render has no India region; Singapore is the nearest. Create the Supabase project in the SAME
+    # region (ap-southeast-1) so each of the ~6-10 database calls per checkout takes ~2 ms, not ~60 ms.
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      # Same value as the Worker secret of the same name (see docs/CLOUDFLARE-STAGED-MIGRATION.md).
+      - key: EDGE_SHARED_SECRET
+        sync: false
+      # Legacy only: set to true while /api still goes Vercel -> Render directly (no Worker).
+      - key: TRUST_VERCEL_CLIENT_IP
+        value: "false"
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: STORE_LOCATION_LAT
+        sync: false
+      - key: STORE_LOCATION_LNG
+        sync: false
+      - key: LOCAL_DELIVERY_RADIUS_KM
+        sync: false
+      - key: LOCAL_PINCODES
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: CASHFREE_ENV
+        value: sandbox
+      - key: CASHFREE_CLIENT_ID
+        sync: false
+      - key: CASHFREE_CLIENT_SECRET
+        sync: false
+      - key: CASHFREE_WEBHOOK_SECRET
+        sync: false
+      - key: CASHFREE_RETURN_URL
+        sync: false
+      - key: SHADOWFAX_ENV
+        value: sandbox
+      - key: SHADOWFAX_AUTH_MODE
+        value: token
+      - key: SHADOWFAX_API_TOKEN
+        sync: false
+      - key: SHADOWFAX_WEBHOOK_SECRET
+        sync: false
+      # Optional extras. Leave blank in the Render dashboard if you do not use the feature.
+      - key: CASHFREE_API_VERSION
+        value: "2025-01-01"
+      - key: STOREFRONT_CACHE_TTL_MS
+        sync: false
+      - key: GSTIN
+        sync: false
+      - key: GST_INVOICE_PREFIX
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_BUSINESS_ACCOUNT_ID
+        sync: false
+      - key: WHATSAPP_API_VERSION
+        sync: false
+      - key: GA4_MEASUREMENT_ID
+        sync: false
+      - key: GA4_API_SECRET
+        sync: false
+      - key: META_PIXEL_ID
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      # Shadowfax shipping: needed before the first shipment is booked (pickup + return address, HSN, GSTIN).
+      - key: SHADOWFAX_CLIENT_ID
+        sync: false
+      - key: SHADOWFAX_CLIENT_SECRET
+        sync: false
+      - key: SHADOWFAX_SUPPLY_CHAIN
+        sync: false
+      - key: SHADOWFAX_ORDER_TYPE
+        sync: false
+      - key: SHADOWFAX_ORDER_SERVICE
+        sync: false
+      - key: SHADOWFAX_RETURN_TYPE
+        sync: false
+      - key: SHADOWFAX_PICKUP_NAME
+        sync: false
+      - key: SHADOWFAX_PICKUP_CONTACT
+        sync: false
+      - key: SHADOWFAX_PICKUP_ADDRESS1
+        sync: false
+      - key: SHADOWFAX_PICKUP_ADDRESS2
+        sync: false
+      - key: SHADOWFAX_PICKUP_CITY
+        sync: false
+      - key: SHADOWFAX_PICKUP_STATE
+        sync: false
+      - key: SHADOWFAX_PICKUP_PINCODE
+        sync: false
+      - key: SHADOWFAX_PICKUP_LATITUDE
+        sync: false
+      - key: SHADOWFAX_PICKUP_LONGITUDE
+        sync: false
+      - key: SHADOWFAX_RETURN_NAME
+        sync: false
+      - key: SHADOWFAX_RETURN_CONTACT
+        sync: false
+      - key: SHADOWFAX_RETURN_ADDRESS1
+        sync: false
+      - key: SHADOWFAX_RETURN_ADDRESS2
+        sync: false
+      - key: SHADOWFAX_RETURN_CITY
+        sync: false
+      - key: SHADOWFAX_RETURN_STATE
+        sync: false
+      - key: SHADOWFAX_RETURN_PINCODE
+        sync: false
+      - key: SHADOWFAX_DEFAULT_HSN_CODE
+        sync: false
+      - key: SHADOWFAX_SELLER_GSTIN
+        sync: false
+
+# Create a separate Cron Job in the Render dashboard:
+#   Name: dhenora-wallet-expiry
+#   Schedule: 0 2 * * *   (daily 02:00 UTC)
+#   Build: npm install
+#   Start: npm run expire-wallet-credits
+#   Env: same SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+# Enable only after reviewing wallet credit-lot backfill from migration 013.

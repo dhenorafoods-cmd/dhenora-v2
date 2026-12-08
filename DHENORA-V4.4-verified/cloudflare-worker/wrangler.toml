@@ -1,0 +1,16 @@
+name = "dhenora-api-edge"
+main = "src/index.js"
+compatibility_date = "2026-12-08"
+
+# Set the secret after `wrangler login`:
+# npx wrangler secret put ORIGIN_API_URL
+#
+# Enter the origin root URL only, e.g. https://YOUR-RENDER-SERVICE.onrender.com
+# Do not include /api or a trailing path.
+#
+# Also set the shared secret (same value as EDGE_SHARED_SECRET on Render) so the API can
+# trust the visitor IP the Worker forwards for rate limiting:
+#   npx wrangler secret put EDGE_SHARED_SECRET
+#
+# Recommended: serve the Worker on its own domain (e.g. api.dhenora.in) and point the storefront
+# straight at it instead of proxying through Vercel; see docs/CLOUDFLARE-STAGED-MIGRATION.md.
