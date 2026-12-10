@@ -1586,8 +1586,19 @@ function apiBase() {
   const cfg = window.DHENORA_CONFIG || {};
   return String(cfg.API_BASE || cfg.apiBaseUrl || '/api').replace(/\/$/, '');
 }
-function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } }
-function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {} }
+// Some phone browsers (in-app browsers, strict privacy modes, full storage) refuse localStorage writes.
+// Keep the token in memory too, and fall back to sessionStorage, so sign-in still works for this visit.
+let memoryToken = '';
+function getToken() {
+  if (memoryToken) return memoryToken;
+  try { const t = localStorage.getItem(TOKEN_KEY); if (t) return t; } catch {}
+  try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+function setToken(t) {
+  memoryToken = t || '';
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {}
+  try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch {}
+}
 
 async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -1725,7 +1736,9 @@ async function finishLogin(res, toastMsg) {
   closeModal('auth-modal');
   ['auth-password', 'auth-password2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   showToast(toastMsg);
+  renderAll();                       // show the signed-in account at once; wallet and orders load next
   await loadAccountData();
+  if (!state.user) showToast('Signed in, but this device could not keep the session. Please try again.', true);
 }
 
 async function doAuth() {
