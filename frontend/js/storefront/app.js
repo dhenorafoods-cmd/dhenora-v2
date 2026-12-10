@@ -1602,7 +1602,7 @@ function setToken(t) {
 
 async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  const token = getToken();
+  const token = options.token || getToken();
   if (token) headers.Authorization = 'Bearer ' + token;
   let res;
   try {
@@ -1690,20 +1690,27 @@ function saveState() {
 
 /* ---------- account data from the server ---------- */
 async function loadAccountData() {
-  if (!getToken()) return false;
+  const usedToken = getToken();
+  if (!usedToken) return false;
+  // The page checks the saved session at start-up, which can be slow while the server wakes up.
+  // If the customer signs in meanwhile, the late answer for the OLD token must not sign them out again.
+  const stillCurrent = () => getToken() === usedToken;
   try {
-    const me = await api('/auth/me');
+    const me = await api('/auth/me', { token: usedToken });
+    if (!stillCurrent()) return false;
     state.user = me.user;
     state.isPlus = !!me.user.isPlus;
   } catch (e) {
+    if (!stillCurrent()) return false;
     window.__lastAccountError = { status: e.status || 0, message: e.message || '' };
     console.warn('Account check failed:', e.status, e.message);
     if (e.status === 401) { setToken(''); state.user = null; state.orders = []; state.wallet = 0; renderAll(); }
     return false;
   }
   const [wallet, orders, refs] = await Promise.allSettled([
-    api('/wallet/me'), api('/orders/mine'), api('/wallet/referrals')
+    api('/wallet/me', { token: usedToken }), api('/orders/mine', { token: usedToken }), api('/wallet/referrals', { token: usedToken })
   ]);
+  if (!stillCurrent()) return false;
   if (wallet.status === 'fulfilled') {
     const w = wallet.value;
     state.wallet = Number(w.balance || 0);
