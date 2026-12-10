@@ -1,0 +1,14 @@
+{
+  "name": "DHENORA – Premium Desi Cow Ghee",
+  "short_name": "DHENORA",
+  "description": "Premium Desi Cow Ghee, delivered fresh.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A221C",
+  "theme_color": "#0A221C",
+  "icons": [
+    { "src": "/assets/pwa-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/pwa-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
