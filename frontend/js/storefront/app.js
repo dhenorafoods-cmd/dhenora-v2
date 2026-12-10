@@ -1696,6 +1696,8 @@ async function loadAccountData() {
     state.user = me.user;
     state.isPlus = !!me.user.isPlus;
   } catch (e) {
+    window.__lastAccountError = { status: e.status || 0, message: e.message || '' };
+    console.warn('Account check failed:', e.status, e.message);
     if (e.status === 401) { setToken(''); state.user = null; state.orders = []; state.wallet = 0; renderAll(); }
     return false;
   }
@@ -1738,7 +1740,17 @@ async function finishLogin(res, toastMsg) {
   showToast(toastMsg);
   renderAll();                       // show the signed-in account at once; wallet and orders load next
   await loadAccountData();
-  if (!state.user) showToast('Signed in, but this device could not keep the session. Please try again.', true);
+  if (!state.user) {
+    // One quiet retry: the server may need a moment right after sign-in (slow mobile network, waking server).
+    await new Promise(r => setTimeout(r, 1500));
+    setToken(res.token); state.user = res.user; state.isPlus = !!(res.user && res.user.isPlus);
+    renderAll();
+    await loadAccountData();
+  }
+  if (!state.user) {
+    const why = window.__lastAccountError || {};
+    showToast('Signed in, but the server did not accept the session (' + (why.status || 'no reply') + (why.message ? ': ' + why.message : '') + '). Please try again.', true);
+  }
 }
 
 async function doAuth() {
