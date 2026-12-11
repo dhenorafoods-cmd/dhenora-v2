@@ -1,0 +1,50 @@
+DHENORA - Render environment template (NO secrets in this file; paste real values only in Render).
+Render -> your API service -> Environment. Cron jobs need ONLY the two lines marked [CRON].
+
+=== REQUIRED (the API will not start without these) ===
+NODE_ENV=production
+PORT=10000
+SUPABASE_URL=https://irgophwfvlmmmidyqyjc.supabase.co            [CRON]
+SUPABASE_SERVICE_ROLE_KEY=<Supabase -> Project Settings -> API Keys -> secret/service_role key>   [CRON]
+JWT_SECRET=<40+ random characters>
+ADMIN_EMAIL=<your admin email>
+ADMIN_PASSWORD_HASH=<code from make-admin-password.html>
+ADMIN_MFA_REQUIRED=false
+FRONTEND_ORIGINS=https://dhenora.in,https://www.dhenora.in,https://dhenora-v2-frontend.vercel.app
+FRONTEND_BASE_URL=https://dhenora.in
+TRUST_VERCEL_CLIENT_IP=true
+
+=== PAYMENTS (Cashfree) - keep sandbox until a test payment works, then production ===
+CASHFREE_ENV=sandbox
+CASHFREE_CLIENT_ID=
+CASHFREE_CLIENT_SECRET=
+CASHFREE_WEBHOOK_SECRET=
+CASHFREE_RETURN_URL=https://dhenora.in/index.html
+
+=== ORDER E-MAILS (Resend) - without these no e-mails are sent ===
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=DHENORA <support@dhenora.in>
+
+=== ERROR ALERTS (Sentry) - leave blank to switch off ===
+SENTRY_DSN=
+
+=== SHIPPING (Shadowfax) - needed before the first shipment is booked ===
+SHADOWFAX_ENV=sandbox
+SHADOWFAX_API_TOKEN=
+SHADOWFAX_WEBHOOK_SECRET=<random, 32+ characters>
+SHADOWFAX_PICKUP_NAME=
+SHADOWFAX_PICKUP_CONTACT=
+SHADOWFAX_PICKUP_ADDRESS1=
+SHADOWFAX_PICKUP_CITY=
+SHADOWFAX_PICKUP_STATE=Karnataka
+SHADOWFAX_PICKUP_PINCODE=
+SHADOWFAX_DEFAULT_HSN_CODE=
+SHADOWFAX_SELLER_GSTIN=
+
+=== OPTIONAL ===
+GOOGLE_CLIENT_ID=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+GSTIN=
+EDGE_SHARED_SECRET=            (only after the Cloudflare Worker is live)

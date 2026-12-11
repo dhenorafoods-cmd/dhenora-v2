@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Dhenora Admin</title>
+<meta name="theme-color" content="#0B1310">
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css?v=20261211">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="gate" id="loginGate">
+  <div class="gate-box">
+    <div class="gate-logo">
+      <img src="/assets/logo.png" alt="Dhenora">
+    </div>
+    <h1>Admin Access</h1>
+    <p>Sign in with your Dhenora administrator credentials</p>
+    <form id="adminLoginForm" autocomplete="on" novalidate onsubmit="event.preventDefault(); doLogin(); return false;">
+    <div class="gate-fields">
+      <input id="adminEmail" name="username" type="email" value="dhenorafoods@gmail.com" placeholder="Admin email" required autocomplete="username" autocapitalize="none" spellcheck="false">
+      <input id="adminSecret" name="password" type="password" placeholder="Admin password" required autocomplete="current-password">
+<input id="adminTotp" name="otp" type="text" inputmode="numeric" maxlength="6" placeholder="Authenticator code (6 digits)" autocomplete="one-time-code" style="display:none">
+    </div>
+    <button type="submit" id="adminLoginBtn">Unlock Dashboard</button>
+    </form>
+    <div class="gate-err" id="gateErr"></div>
+    <div class="gate-hint">Password verified securely by the DHENORA backend</div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <img src="/assets/logo.png" alt="Dhenora">
+      <div><img src="/assets/logo-wordmark.png" alt="DHENORA" style="height:18px;width:auto;object-fit:contain;margin-bottom:3px;"><span>Admin Panel</span></div>
+    </div>
+    <nav class="sb-nav">
+      <a class="sb-item active" data-sec="dashboard" onclick="switchSection('dashboard')"><i class="fas fa-home"></i> Home</a>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-shopping-bag"></i> Orders <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="orders" onclick="switchSection('orders')">All Orders</a>
+          <a data-sec="draft-orders" onclick="switchSection('draft-orders')">Draft Orders</a>
+          <a data-sec="abandoned" onclick="switchSection('abandoned')">Abandoned Checkouts</a>
+        </div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-box"></i> Products <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="products" onclick="switchSection('products')">All Products</a>
+          <a data-sec="inventory" onclick="switchSection('inventory')">Inventory</a>
+          <a data-sec="collections" onclick="switchSection('collections')">Collections</a>
+          <a data-sec="gift-cards" onclick="switchSection('gift-cards')">Gift Cards</a>
+        </div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-users"></i> Customers <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="customers" onclick="switchSection('customers')">All Customers</a>
+          <a data-sec="segments" onclick="switchSection('segments')">Segments</a>
+        </div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-chart-line"></i> Growth <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="campaigns" onclick="switchSection('campaigns')">Campaigns</a>
+          <a data-sec="referrals" onclick="switchSection('referrals')">Referrals</a>
+        </div>
+      </div>
+      <a class="sb-item" data-sec="discounts" onclick="switchSection('discounts')"><i class="fas fa-tag"></i> Discounts</a>
+      <a class="sb-item" data-sec="support" onclick="switchSection('support')"><i class="fas fa-headset"></i> Support Tickets</a>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-edit"></i> Content <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="content-hero" onclick="switchSection('content-hero')">Hero Slides</a>
+          <a data-sec="content-story" onclick="switchSection('content-story')">Our Story</a>
+          <a data-sec="content-trust" onclick="switchSection('content-trust')">Why Trust Us</a>
+          <a data-sec="files" onclick="switchSection('files')">Files</a>
+        </div>
+      </div>
+      <a class="sb-item" data-sec="money" onclick="switchSection('money')"><i class="fas fa-coins"></i> Money Flow</a>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-chart-pie"></i> Analytics <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="reports" onclick="switchSection('reports')">Reports</a>
+          <a data-sec="live-view" onclick="switchSection('live-view')">Live View</a>
+        </div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-plug"></i> Integrations <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="integration-hub" onclick="switchSection('integration-hub')">Integration Control Center</a>
+          <a data-sec="payments" onclick="switchSection('payments')">Payment Gateway</a>
+          <a data-sec="shipping" onclick="switchSection('shipping')">Shipping Gateway</a>
+        </div>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-store"></i> Online Store <i class="fas fa-chevron-down sb-arrow"></i></div>
+        <div class="sb-sub">
+          <a data-sec="preferences" onclick="switchSection('preferences')">Preferences</a>
+          <a data-sec="system-config" onclick="switchSection('system-config')">System Configuration</a>
+          <a data-sec="settings" onclick="switchSection('settings')">Admin Settings</a>
+        </div>
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-user-avatar">A</div>
+        <div class="sb-user-info"><b id="sbAdminName">Administrator</b><span>Owner</span></div>
+      </div>
+      <button class="sb-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="tb-hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div>
+          <div class="tb-title" id="tbTitle">Home</div>
+          <div class="tb-sub" id="tbSub">Overview of your store</div>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-search"><i class="fas fa-search"></i><input id="globalSearch" placeholder="Search orders, products, customers..." oninput="globalSearch(this.value)"></div>
+        <button class="tb-icon-btn" onclick="openStorefront()" title="Open Storefront"><i class="fas fa-external-link-alt"></i></button>
+        <button class="tb-icon-btn" onclick="refreshAll()" title="Refresh Data"><i class="fas fa-sync"></i></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="section active" id="sec-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Revenue Trend <span style="font-size:.7rem;color:var(--dim);font-weight:400;">Last 14 days</span></h3>
+            <div class="cc-sub">Daily revenue from delivered &amp; confirmed orders</div>
+            <div class="chart-wrap"><canvas id="revChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Order Status</h3>
+            <div class="cc-sub">Current distribution</div>
+            <div class="chart-wrap small"><canvas id="statusChart"></canvas></div>
+          </div>
+        </div>
+        <div class="dash-grid-3">
+          <div class="list-card">
+            <h3>Recent Orders <a onclick="switchSection('orders')">View all →</a></h3>
+            <div class="mini-list" id="recentOrdersList"></div>
+          </div>
+          <div class="list-card">
+            <h3>Top Products <a onclick="switchSection('products')">Manage →</a></h3>
+            <div class="mini-list" id="topProductsList"></div>
+          </div>
+          <div class="list-card">
+            <h3>Low Stock <a onclick="switchSection('inventory')">Restock →</a></h3>
+            <div class="mini-list" id="lowStockList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-orders">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab active" data-filter="all" onclick="filterOrders('all',this)">All</button>
+            <button class="tab" data-filter="Awaiting Confirmation" onclick="filterOrders('Awaiting Confirmation',this)">Needs Call <span id="callQueueCount" class="badge-pill badge-awaiting" style="display:none;margin-left:4px;"></span></button>
+            <button class="tab" data-filter="Confirmed" onclick="filterOrders('Confirmed',this)">Confirmed</button>
+            <button class="tab" data-filter="Packed" onclick="filterOrders('Packed',this)">Packed</button>
+            <button class="tab" data-filter="Dispatched" onclick="filterOrders('Dispatched',this)">Dispatched</button>
+            <button class="tab" data-filter="Delivered" onclick="filterOrders('Delivered',this)">Delivered</button>
+            <button class="tab" data-filter="Cancelled" onclick="filterOrders('Cancelled',this)">Cancelled</button>
+          </div>
+          <div class="toolbar-search"><i class="fas fa-search"></i><input id="orderSearch" placeholder="Order ID, name, phone..." oninput="renderOrders()"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Shipping</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="ordersTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-draft-orders">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">Draft Orders</button></div>
+          <button class="btn btn-primary" onclick="openDraftOrderModal()"><i class="fas fa-plus"></i> Create Draft</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="draftOrdersTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-abandoned">
+        <div class="list-card">
+          <h3>Abandoned Checkouts</h3>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:16px;">Customers who added items to cart but didn't complete checkout.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Cart Total</th><th>Items</th><th>Actions</th></tr></thead>
+              <tbody id="abandonedTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-products">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab active" data-cat="all" onclick="filterProducts('all',this)">All</button>
+            <button class="tab" data-cat="ghee" onclick="filterProducts('ghee',this)">Ghee</button>
+            <button class="tab" data-cat="oils" onclick="filterProducts('oils',this)">Oils</button>
+            <button class="tab" data-cat="honey" onclick="filterProducts('honey',this)">Honey</button>
+            <button class="tab" data-cat="flours" onclick="filterProducts('flours',this)">Flours</button>
+          </div>
+          <button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Add Product</button>
+          <div class="toolbar-search"><i class="fas fa-search"></i><input id="productSearch" placeholder="Search products..." oninput="renderProducts()"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Product</th><th>Category</th><th>Size</th><th>Price</th><th>Stock</th><th>Media</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="productsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-inventory">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">Inventory Management</button></div>
+          <div class="toolbar-search"><i class="fas fa-search"></i><input id="inventorySearch" placeholder="Search products..." oninput="renderInventory()"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Product</th><th>SKU / Size</th><th>Stock Level</th><th>Adjust Stock</th><th>Status</th></tr></thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-collections">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">Collections</button></div>
+          <button class="btn btn-primary" onclick="openCollectionModal()"><i class="fas fa-plus"></i> Add Collection</button>
+        </div>
+        <div class="grid-3" id="collectionsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;"></div>
+      </section>
+
+      <section class="section" id="sec-gift-cards">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">Gift Cards</button></div>
+          <button class="btn btn-primary" onclick="openGiftCardModal()"><i class="fas fa-plus"></i> Generate Card</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Amount</th><th>Balance</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="giftCardsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-customers">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">All Customers</button></div>
+          <button class="btn btn-outline" onclick="exportCustomers()"><i class="fas fa-download"></i> Export CSV</button>
+          <div class="toolbar-search"><i class="fas fa-search"></i><input id="customerSearch" placeholder="Name, phone..." oninput="renderCustomers()"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Wallet</th><th>Last Order</th><th>Actions</th></tr></thead>
+            <tbody id="customersTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-segments">
+        <div class="toolbar"><div class="tabs"><button class="tab active">Customer Segments</button></div></div>
+        <div class="dash-grid-3">
+          <div class="list-card"><h3><i class="fas fa-star" style="color:var(--gold);"></i> High Value</h3><p style="font-size:.8rem;color:var(--muted);margin-bottom:16px;">Customers who have spent over ₹5,000.</p><div class="mini-list" id="segHighValue"></div></div>
+          <div class="list-card"><h3><i class="fas fa-redo" style="color:var(--info);"></i> Returning</h3><p style="font-size:.8rem;color:var(--muted);margin-bottom:16px;">Customers with 2 or more orders.</p><div class="mini-list" id="segReturning"></div></div>
+          <div class="list-card"><h3><i class="fas fa-user-plus" style="color:var(--purple);"></i> New / One-time</h3><p style="font-size:.8rem;color:var(--muted);margin-bottom:16px;">Customers with exactly 1 order.</p><div class="mini-list" id="segNew"></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-campaigns">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">Marketing Campaigns</button></div>
+          <button class="btn btn-primary" onclick="openCampaignModal()"><i class="fas fa-plus"></i> Create Campaign</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Campaign Name</th><th>Type</th><th>Status</th><th>Sent</th><th>Revenue</th><th>Actions</th></tr></thead>
+            <tbody id="campaignsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-referrals">
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="kpi"><div class="kpi-icon"><i class="fas fa-users"></i></div><div class="kpi-label">Total Referrals</div><div class="kpi-value" id="refTotal">0</div></div>
+          <div class="kpi"><div class="kpi-icon"><i class="fas fa-check-circle" style="color:var(--success);"></i></div><div class="kpi-label">Delivered Orders</div><div class="kpi-value" id="refSuccess">0</div></div>
+          <div class="kpi"><div class="kpi-icon"><i class="fas fa-rupee-sign" style="color:var(--gold);"></i></div><div class="kpi-label">5% Rewards Earned</div><div class="kpi-value" id="refPaid">₹0</div></div>
+          <div class="kpi"><div class="kpi-icon"><i class="fas fa-money-bill-transfer" style="color:var(--info);"></i></div><div class="kpi-label">Pending Payouts</div><div class="kpi-value" id="refPendingPayout">₹0</div></div>
+        </div>
+        <div class="list-card">
+          <h3>Customer A → B, C, D Referral Network</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Referrer Code (Customer A)</th><th>Referred Customers (B, C, D...)</th><th>Orders</th><th>5% Credited</th><th>Pending Delivery</th></tr></thead>
+              <tbody id="referrerNetworkTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="list-card">
+          <h3>Referral Orders (5% Reward)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Order</th><th>Referrer (A)</th><th>Buyer (B, C, D)</th><th>Order Total</th><th>5% Reward</th><th>Status</th></tr></thead>
+              <tbody id="referralsTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="list-card">
+          <h3>Withdraw Requests (Min ₹200 — UPI / Bank Transfer)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Customer</th><th>Method</th><th>UPI / Bank Account Details</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="withdrawRequestsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-discounts">
+        <div class="toolbar">
+          <div class="tabs"><button class="tab active">Coupons</button></div>
+          <button class="btn btn-primary" onclick="openDiscountModal()"><i class="fas fa-plus"></i> Create Coupon</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="discountsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="sec-content-hero">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab active">Hero Slides</button>
+            <button class="tab" onclick="switchSection('content-story')">Our Story</button>
+            <button class="tab" onclick="switchSection('content-trust')">Why Trust Us</button>
+          </div>
+          <button class="btn btn-primary" onclick="addHeroSlide()"><i class="fas fa-plus"></i> Add Slide</button>
+        </div>
+        <div class="hero-grid" id="heroGrid"></div>
+      </section>
+
+      <section class="section" id="sec-content-story">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab" onclick="switchSection('content-hero')">Hero Slides</button>
+            <button class="tab active">Our Story</button>
+            <button class="tab" onclick="switchSection('content-trust')">Why Trust Us</button>
+          </div>
+          <button class="btn btn-primary" onclick="saveContent()"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+        <div id="storyEditor"></div>
+      </section>
+
+      <section class="section" id="sec-content-trust">
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab" onclick="switchSection('content-hero')">Hero Slides</button>
+            <button class="tab" onclick="switchSection('content-story')">Our Story</button>
+            <button class="tab active">Why Trust Us</button>
+          </div>
+          <button class="btn btn-primary" onclick="saveContent()"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+        <div id="trustEditor"></div>
+      </section>
+
+      <section class="section" id="sec-files">
+        <div class="toolbar"><div class="tabs"><button class="tab active">Media Library</button></div></div>
+        <div class="list-card"><h3>Uploaded Images</h3><div id="filesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;"></div></div>
+      </section>
+
+      <section class="section" id="sec-support">
+        <div class="toolbar"><div><h2>Customer Support</h2><p class="cell-muted">Review customer tickets and send replies</p></div><button class="btn-primary" onclick="loadSupportTickets()">Refresh</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Customer</th><th>Subject</th><th>Category</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="supportTicketsTable"><tr><td colspan="7">Select Support Tickets to load records.</td></tr></tbody></table></div>
+        <div id="supportTicketDetail" style="display:none;margin-top:18px;" class="chart-card">
+          <h3 id="supportTicketTitle">Ticket details</h3><div id="supportTicketMessages" style="display:grid;gap:8px;margin:12px 0;"></div>
+          <textarea id="supportReplyText" rows="3" placeholder="Write a reply to the customer..." style="width:100%;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button class="btn-primary" onclick="sendSupportReply()">Send Reply</button><select id="supportTicketStatus"><option>Open</option><option>In progress</option><option>Resolved</option><option>Closed</option></select><button class="btn-secondary" onclick="updateSupportStatus()">Update Status</button></div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-money">
+        <div class="kpi-grid" id="moneyKpiGrid"></div>
+        <div class="charts-grid">
+          <div class="chart-card"><h3>Daily Revenue — Last 14 days</h3><div class="cc-sub">Paid amount received per day</div><div class="chart-wrap"><canvas id="moneyChart"></canvas></div></div>
+          <div class="chart-card"><h3>Payment Method Split</h3><div class="cc-sub">COD vs UPI vs Card</div><div class="chart-wrap small"><canvas id="payChart"></canvas></div></div>
+        </div>
+        <div class="list-card">
+          <h3>Wallet Activity <button class="btn btn-sm btn-outline" onclick="openWalletAdjust()"><i class="fas fa-sliders-h"></i> Adjust</button></h3>
+          <div class="table-wrap" style="border:none;margin-top:10px;">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Reason / Order</th><th>Amount</th><th>Tx</th></tr></thead>
+              <tbody id="walletLogTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-reports">
+        <div class="toolbar"><div class="tabs"><button class="tab active">Sales Reports</button></div><button class="btn btn-outline" onclick="exportOrdersCSV()"><i class="fas fa-download"></i> Export CSV</button></div>
+        <div class="list-card"><h3>Sales by Date</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Orders</th><th>Gross Sales</th><th>Discounts</th><th>Net Sales</th></tr></thead><tbody id="reportsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="section" id="sec-live-view">
+        <div class="live-card"><div class="live-dot"></div><div><div class="live-count" id="liveUsers">0</div><div class="live-label">Visitors on site right now</div></div></div>
+        <div class="list-card"><h3>Live Order Feed</h3><div class="live-feed" id="liveFeed"></div></div>
+      </section>
+
+      <section class="section" id="sec-integration-hub">
+        <div class="toolbar"><div><h2>Integration Control Center</h2><p class="cell-muted">Manage connected services from one place. Secret keys remain in Render and are never shown here.</p></div><button class="btn btn-outline" onclick="loadIntegrationHub()"><i class="fas fa-sync"></i> Refresh</button></div>
+        <div class="settings-card" style="margin-bottom:14px;"><b>Rollout note:</b> This center manages provider readiness and saved enable preferences. Existing Cashfree, Shadowfax and Resend workflows remain as implemented. WhatsApp sending, AI chat, end-to-end analytics events and GST-compliant invoice generation still require their own workflow implementation and live-provider verification before production use.</div>
+        <div class="settings-grid" id="integrationHubCards"><div class="settings-card"><b>Loading integration services…</b></div></div>
+        <div class="settings-card" style="margin-top:16px;">
+          <h3><i class="fas fa-shield-alt" style="color:var(--gold);"></i> Secure credential setup</h3>
+          <p>Add or rotate provider credentials in <b>Render → DHENORA API → Environment</b>. Never paste secret keys into the storefront or browser. After saving environment variables, redeploy/restart the Render service and refresh this page.</p>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Service</th><th>Render environment variables</th><th>Notes</th></tr></thead><tbody>
+            <tr><td>WhatsApp Cloud API</td><td><code>WHATSAPP_PHONE_NUMBER_ID</code>, <code>WHATSAPP_ACCESS_TOKEN</code>, <code>WHATSAPP_BUSINESS_ACCOUNT_ID</code></td><td>Meta Business verification, approved templates and opt-in are required.</td></tr>
+            <tr><td>Analytics</td><td><code>GA4_MEASUREMENT_ID</code>, <code>GA4_API_SECRET</code>, <code>META_PIXEL_ID</code></td><td>Configure consent and privacy disclosures before tracking.</td></tr>
+            <tr><td>AI Support</td><td><code>OPENAI_API_KEY</code></td><td>API key only enables secure provider configuration; customer-facing AI workflow needs a separate launch and safety review.</td></tr>
+            <tr><td>GST Invoicing</td><td><code>GSTIN</code>, <code>GST_INVOICE_PREFIX</code></td><td>Tax rates, HSN/SAC and invoice fields must be verified by your accountant.</td></tr>
+            <tr><td>Cashfree / Shadowfax / Email</td><td>Existing <code>CASHFREE_*</code>, <code>SHADOWFAX_*</code>, <code>RESEND_*</code></td><td>Use sandbox/staging until end-to-end checks pass.</td></tr>
+          </tbody></table></div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-payments">
+        <div class="integration-card">
+          <div class="int-header"><div class="int-logo"><i class="fas fa-credit-card"></i></div><div><div class="int-title">Cashfree Payments</div><div class="int-desc">Accept UPI, Cards, and Netbanking securely.</div></div><div class="int-status" id="cfStatus">Active</div></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Cashfree Client ID</label><input id="cfClientId" placeholder="e.g. 1234567890abcdef"></div>
+            <div class="form-group"><label>Cashfree Secret Key</label><input type="password" id="cfSecret" placeholder="••••••••••••••••"></div>
+            <div class="form-group full"><label>Environment</label><select id="cfEnv"><option value="sandbox">Sandbox (Testing)</option><option value="production">Production (Live)</option></select></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-outline" onclick="exportEnvVars()"><i class="fas fa-download"></i> Export Env Variables (for Render)</button>
+            <button class="btn btn-primary" onclick="savePaymentSettings()">Save &amp; Test Connection</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-shipping">
+        <div class="integration-card">
+          <div class="int-header"><div class="int-logo"><i class="fas fa-truck"></i></div><div><div class="int-title">Shadowfax Shipping</div><div class="int-desc">Automated courier allocation for orders beyond 15 km.</div></div><div class="int-status" id="sfStatus">Active</div></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Shadowfax API Token</label><input id="sfApiKey" type="password" placeholder="Your API Token"></div>
+            <div class="form-group"><label>Shadowfax Environment</label><select id="sfEnv"><option value="staging">Staging (dale.staging.shadowfax.in)</option><option value="production">Production (dale.shadowfax.in)</option></select></div>
+            <div class="form-group"><label>Store Brand ID</label><input id="sfBrandId" placeholder="e.g. DHN_STORE_01"></div>
+          </div>
+          <div class="modal-divider"></div>
+          <h4 style="font-size:.8rem;color:var(--text);margin-bottom:14px;">Local Delivery Rule (Mangaluru)</h4>
+          <div class="form-grid cols-3">
+            <div class="form-group"><label>Pickup Latitude</label><input id="sfPickupLat" value="12.8171"></div>
+            <div class="form-group"><label>Pickup Longitude</label><input id="sfPickupLng" value="74.8606"></div>
+            <div class="form-group"><label>Delivery Radius (km)</label><input id="sfRadius" type="number" value="15"></div>
+          </div>
+          <p style="font-size:.7rem;color:var(--dim);margin-top:8px;">Orders within this radius use <b>Self-Delivery</b>. Orders outside use Shadowfax.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="sfCheckPin" placeholder="Check pincode..." style="background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);width:140px;" maxlength="6">
+              <button class="btn btn-outline btn-sm" onclick="checkShadowfaxServiceability()">Check Pincode</button>
+            </div>
+            <button class="btn btn-primary" onclick="saveShippingSettings()">Save Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-preferences">
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3><i class="fas fa-store" style="color:var(--gold);"></i> Store Details</h3>
+            <div class="form-group" style="margin-top:12px;"><label>Store Name</label><input id="prefStoreName" value="Dhenora"></div>
+            <div class="form-group"><label>Support Email</label><input id="prefEmail" value="dhenorafoods@gmail.com"></div>
+            <div class="form-group"><label>Support Phone</label><input id="prefPhone" value="+91 76767 44265"></div>
+            <button class="btn btn-primary" onclick="savePreferences()">Save Details</button>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fab fa-google" style="color:var(--gold);"></i> Google Sign-In Setup</h3>
+            <p>Configure the public Google OAuth Web Client ID used by the customer sign-in button. The Client Secret is not used by DHENORA's current Google Identity Services flow and must not be pasted into this page.</p>
+            <div class="form-group" style="margin-top:12px;">
+              <label for="prefGoogleClientId">Google OAuth Web Client ID</label>
+              <input id="prefGoogleClientId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com">
+            </div>
+            <div class="form-group">
+              <label>Authorised JavaScript origins in Google Cloud</label>
+              <input readonly value="https://dhenora.in" aria-label="Primary authorised JavaScript origin">
+              <input readonly value="https://www.dhenora.in" aria-label="WWW authorised JavaScript origin" style="margin-top:8px;">
+              <input readonly value="https://dhenora-v2-frontend.vercel.app" aria-label="Vercel authorised JavaScript origin" style="margin-top:8px;">
+            </div>
+            <div class="form-group">
+              <label>Redirect URI / Callback URL</label>
+              <input readonly value="Not required for the current Google Identity Services button flow" aria-label="Redirect URI not required">
+            </div>
+            <div class="form-group">
+              <label>Google Cloud setup checklist</label>
+              <ol style="padding-left:20px;color:var(--dim);font-size:.78rem;line-height:1.7;">
+                <li>Create an OAuth Client ID with application type <b>Web application</b>.</li>
+                <li>Leave <b>Authorised redirect URIs</b> empty for this current GIS button flow.</li>
+                <li>Add both domains above under <b>Authorised JavaScript origins</b>.</li>
+                <li>Leave “Use this client for an AI-powered agent” unchecked if that option appears.</li>
+                <li>Copy the Client ID below. Do not expose or paste the Client Secret into the website.</li>
+              </ol>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="saveGoogleSignInSettings()">Save Google Client ID</button>
+              <button class="btn btn-outline" onclick="copyGoogleConfigSnippet()">Copy config.js snippet</button>
+            </div>
+            <p style="font-size:.72rem;margin-top:12px;color:var(--dim);">Saving here turns on the <b>Continue with Google</b> button for every customer (no redeploy). You can instead set <code>GOOGLE_CLIENT_ID</code> in Render. Never paste the Client Secret anywhere on the website.</p>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fas fa-code" style="color:var(--gold);"></i> Analytics &amp; Tracking</h3>
+            <div class="form-group" style="margin-top:12px;"><label>Meta (Facebook) Pixel ID</label><input id="prefMetaPixel" placeholder="e.g. 1234567890"></div>
+            <div class="form-group"><label>Google Analytics (GA4) ID</label><input id="prefGA4" placeholder="e.g. G-XXXXXXXXXX"></div>
+            <button class="btn btn-primary" onclick="savePreferences()">Save Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-system-config">
+        <div class="settings-grid">
+          <div class="settings-card" style="grid-column:1/-1;">
+            <h3><i class="fas fa-shield-halved" style="color:var(--gold);"></i> System Configuration</h3>
+            <p>Central health and setup view for DHENORA services. Secret values are never displayed or saved in this panel. Update credentials only in the Render service environment, then restart/redeploy the backend.</p>
+            <div id="systemConfigAccess" class="od-info-row" style="margin:12px 0;"><span>Access</span><b>Owner only</b></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-outline" onclick="loadSystemConfiguration()"><i class="fas fa-rotate"></i> Refresh status</button>
+            </div>
+            <div id="systemConfigCards" class="settings-grid">
+              <div class="settings-card"><b>Loading configuration status…</b></div>
+            </div>
+            <p style="font-size:.74rem;color:var(--dim);margin-top:14px;">Permission model: the current backend has one owner account configured by <code>ADMIN_EMAIL</code>. Staff/team login accounts and granular role assignment are not yet enabled, so this sensitive page is owner-only. Do not share the owner login.</p>
+          </div>
+          <div class="settings-card" style="grid-column:1/-1;">
+            <h3><i class="fas fa-lock" style="color:var(--gold);"></i> Secure credential setup</h3>
+            <p>Set or rotate the following values in Render → DHENORA API → Environment. Never paste secrets into chat, GitHub, <code>config.js</code>, or this browser.</p>
+            <div class="table-wrap"><table><thead><tr><th>Service</th><th>Render environment variables</th><th>Notes</th></tr></thead><tbody>
+              <tr><td>Supabase</td><td><code>SUPABASE_URL</code><br><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>Service-role key is backend-only.</td></tr>
+              <tr><td>Cashfree</td><td><code>CASHFREE_CLIENT_ID</code><br><code>CASHFREE_CLIENT_SECRET</code><br><code>CASHFREE_WEBHOOK_SECRET</code><br><code>CASHFREE_ENV</code></td><td>Use sandbox until end-to-end tests pass.</td></tr>
+              <tr><td>Shadowfax</td><td><code>SHADOWFAX_API_TOKEN</code> or OAuth client variables</td><td>Also configure pickup, return and service-tier details.</td></tr>
+              <tr><td>Email</td><td><code>RESEND_API_KEY</code><br><code>RESEND_FROM_EMAIL</code></td><td>Send a controlled test only after sender verification.</td></tr>
+              <tr><td>Admin security</td><td><code>JWT_SECRET</code><br><code>ADMIN_EMAIL</code><br><code>ADMIN_PASSWORD_HASH</code></td><td>JWT rotation invalidates sessions and affects encrypted MFA/reset data.</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-settings">
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3><i class="fas fa-key" style="color:var(--gold);"></i> Update Admin Password / PIN</h3>
+            <p>Rotate your administrator secret via Render API.</p>
+            <div class="settings-row form-group"><label>Current Password / PIN</label><input id="pinCurrent" type="password" placeholder="••••"></div>
+            <div class="settings-row form-group"><label>New Password / PIN</label><input id="pinNew" type="password" placeholder="Minimum 4 chars"></div>
+            <div class="settings-row form-group"><label>Confirm New Password / PIN</label><input id="pinConfirm" type="password" placeholder="••••"></div>
+            <button class="btn btn-primary" onclick="changePin()"><i class="fas fa-check"></i> Update Credentials</button>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fas fa-database" style="color:var(--gold);"></i> Data Management</h3>
+            <p>Export or import store catalog/config backup as JSON.</p>
+            <div class="file-input-wrap" style="margin-bottom:10px;">
+              <button class="btn btn-outline" onclick="exportAllData()"><i class="fas fa-download"></i> Export JSON</button>
+              <button class="btn btn-outline" onclick="document.getElementById('importFile').click()"><i class="fas fa-upload"></i> Import JSON</button>
+              <input id="importFile" type="file" accept="application/json" style="display:none;" onchange="importAllData(event)">
+            </div>
+            <div style="border-top:1px solid var(--border);margin:14px 0;padding-top:14px;">
+              <button class="btn btn-danger" onclick="clearOrders()"><i class="fas fa-trash"></i> Clear Local Cache</button>
+              <button class="btn btn-danger" onclick="resetProducts()" style="margin-left:8px;"><i class="fas fa-undo"></i> Reset Catalog</button>
+            </div>
+          </div>
+          <div class="settings-card"><h3><i class="fas fa-chart-bar" style="color:var(--gold);"></i> System Info</h3><div id="systemInfo"></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Product Modal -->
+<div class="modal" id="productModal">
+  <div class="modal-box wide">
+    <button class="modal-close" onclick="closeModal('productModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title" id="productModalTitle">Add Product</h2>
+    <p class="modal-sub" id="productModalSub">Fill in the details, upload media, then save.</p>
+    <div class="form-grid">
+      <div>
+        <div class="media-section">
+          <h4>Images <span id="imgCount">0 / 4</span></h4>
+          <div class="media-grid" id="imageSlots"></div>
+          <input type="file" id="imageFileInput" class="media-input" accept="image/*" multiple onchange="handleImageUpload(event)">
+          <small style="color:var(--dim);font-size:.7rem;display:block;margin-top:8px;">Click any slot to upload. First image is used as cover. Max 4 images.</small>
+        </div>
+        <div class="media-section">
+          <h4>Product Video <span id="videoStatus">Optional</span></h4>
+          <div class="media-grid"><div class="media-slot video-slot" id="videoSlot" onclick="document.getElementById('videoFileInput').click()"></div></div>
+          <input type="file" id="videoFileInput" class="media-input" accept="video/*" onchange="handleVideoUpload(event)">
+          <div class="form-group" style="margin-top:10px;"><label>Or paste video URL</label><input id="pfVideoUrl" placeholder="https://...mp4 or youtube link" oninput="updateVideoFromUrl(this.value)"></div>
+        </div>
+      </div>
+      <div>
+        <div class="form-grid">
+          <div class="form-group full"><label>Product Name *</label><input id="pfName" placeholder="e.g. A2 Bilona Cow Ghee"></div>
+          <div class="form-group"><label>Category *</label><select id="pfCategory"><option value="ghee">Ghee</option><option value="oils">Oils</option><option value="honey">Honey</option><option value="flours">Flours</option></select></div>
+          <div class="form-group"><label>Size *</label><input id="pfSize" placeholder="e.g. 500 ml"></div>
+          <div class="form-group"><label>Price (₹) *</label><input id="pfPrice" type="number" min="0" placeholder="749"></div>
+          <div class="form-group"><label>MRP (₹)</label><input id="pfMrp" type="number" min="0" placeholder="899"></div>
+          <div class="form-group"><label>Stock</label><input id="pfStock" type="number" min="0" placeholder="48"></div>
+          <div class="form-group"><label>Badge</label><input id="pfBadge" placeholder="Bestseller / New / Bulk"></div>
+          <div class="form-group"><label>Rating (0-5)</label><input id="pfRating" type="number" min="0" max="5" step="0.1" placeholder="4.9"></div>
+          <div class="form-group"><label>Batch Code</label><input id="pfBatch" placeholder="DHN-A2-2026-0001"></div>
+          <div class="form-group full"><label>Description</label><textarea id="pfDesc" placeholder="Short marketing description..."></textarea></div>
+          <div class="form-group"><label>Farm / Source</label><input id="pfFarm" placeholder="Hosakote Co-op, Karnataka"></div>
+          <div class="form-group"><label>Harvest Date</label><input id="pfHarvest" placeholder="Aug 2026"></div>
+        </div>
+        <div class="media-section" style="margin-top:16px;">
+          <h4>Lab Tests <button class="lab-add-btn" type="button" onclick="addLabTestRow()" style="padding:4px 10px;">+ Add Test</button></h4>
+          <div class="lab-tests" id="labTestsList"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('productModal')">Cancel</button><button class="btn btn-primary" onclick="saveProduct()"><i class="fas fa-save"></i> <span id="saveProductLabel">Save Product</span></button></div>
+  </div>
+</div>
+
+<!-- Hero Slide Modal -->
+<div class="modal" id="heroSlideModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('heroSlideModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title" id="heroSlideTitle">Add Hero Slide</h2>
+    <p class="modal-sub">Upload a background image and set the slide text.</p>
+    <div class="media-section"><h4>Background Image</h4><div class="media-grid" id="heroImageSlot" style="grid-template-columns:1fr;max-width:260px;"></div><input type="file" id="heroImageFile" accept="image/*" style="display:none;" onchange="handleHeroImage(event)"></div>
+    <div class="form-group"><label>Tag (small text above title)</label><input id="hsTag" placeholder="e.g. 100% A2 Bilona Ghee"></div>
+    <div class="form-group"><label>Title (use &lt;em&gt; for italic gold text)</label><input id="hsTitle" placeholder="Pure Desi Cow Ghee, <em>Made the Old Way</em>"></div>
+    <div class="form-group"><label>Subtitle</label><input id="hsSubtitle" placeholder="Hand-Churned • Grass-Fed • Lab Tested"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('heroSlideModal')">Cancel</button><button class="btn btn-primary" onclick="saveHeroSlide()"><i class="fas fa-save"></i> Save Slide</button></div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal" id="orderModal"><div class="modal-box wide"><button class="modal-close" onclick="closeModal('orderModal')"><i class="fas fa-times"></i></button><div id="orderModalBody"></div></div></div>
+
+<!-- Refund Modal -->
+<div class="modal" id="refundModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('refundModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Issue Cashfree Refund</h2>
+    <p class="modal-sub" id="refundModalSub">Initiate full or partial refund</p>
+    <input type="hidden" id="rfOrderId">
+    <div class="form-grid">
+      <div class="form-group full"><label>Refund Amount (₹)</label><input id="rfAmount" type="number" min="1" step="0.01"></div>
+      <div class="form-group full"><label>Speed</label><select id="rfSpeed"><option value="STANDARD">STANDARD (5-7 days)</option><option value="INSTANT">INSTANT</option></select></div>
+      <div class="form-group full"><label>Refund Note</label><input id="rfNote" placeholder="e.g. Customer requested cancellation"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('refundModal')">Cancel</button><button class="btn btn-danger" onclick="submitRefund()"><i class="fas fa-rotate-left"></i> Process Refund</button></div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal" id="customerModal"><div class="modal-box"><button class="modal-close" onclick="closeModal('customerModal')"><i class="fas fa-times"></i></button><div id="customerModalBody"></div></div></div>
+
+<!-- Wallet Modal -->
+<div class="modal" id="walletModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('walletModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Adjust Wallet</h2>
+    <p class="modal-sub">Manually credit or debit the customer wallet.</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Customer</label><select id="waCustomer"><option value="">Select customer</option></select></div>
+      <div class="form-group full"><label>Type</label><select id="waType"><option value="credit">Credit (add)</option><option value="debit">Debit (remove)</option></select></div>
+      <div class="form-group full"><label>Amount (₹)</label><input id="waAmount" type="number" min="1" placeholder="100"></div>
+      <div class="form-group full"><label>Reason</label><input id="waReason" placeholder="e.g. Manual refund, bonus..."></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('walletModal')">Cancel</button><button class="btn btn-primary" onclick="submitWalletAdjust()"><i class="fas fa-check"></i> Apply</button></div>
+  </div>
+</div>
+
+<!-- Payout Modal -->
+<div class="modal" id="payoutModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('payoutModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Transfer Referral Payout</h2>
+    <p class="modal-sub">Transfer ₹200+ via UPI ID or Bank Account.</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Customer Name / Code</label><input id="poCustomer" placeholder="e.g. Fahil (ULLA421)"></div>
+      <div class="form-group full"><label>Amount (₹) — Min ₹200</label><input id="poAmount" type="number" min="200" placeholder="200"></div>
+      <div class="form-group full"><label>Transfer Method</label>
+        <select id="poMethod" onchange="togglePayoutFields()">
+          <option value="UPI">UPI ID</option>
+          <option value="BANK">Bank Account (NEFT/IMPS)</option>
+        </select>
+      </div>
+      <div class="form-group full" id="poUpiGroup"><label>UPI ID</label><input id="poUpi" placeholder="customer@okbank"></div>
+      <div class="form-group full" id="poBankGroup" style="display:none;gap:10px;">
+        <div class="form-group"><label>Account Holder Name</label><input id="poHolder" placeholder="Full Name"></div>
+        <div class="form-group"><label>Bank Account Number</label><input id="poAccNo" placeholder="Account Number"></div>
+        <div class="form-group"><label>IFSC Code</label><input id="poIfsc" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;"></div>
+      </div>
+      <div class="form-group full"><label>UTR / Transaction Reference</label><input id="poRef" placeholder="Optional UTR / Ref ID"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('payoutModal')">Cancel</button><button class="btn btn-primary" onclick="submitPayoutTransfer()"><i class="fas fa-check"></i> Record Transfer</button></div>
+  </div>
+</div>
+
+<!-- Discount Modal -->
+<div class="modal" id="discountModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('discountModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title" id="discountModalTitle">Create Coupon</h2>
+    <p class="modal-sub">Define a new discount code.</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Coupon Code</label><input id="dcCode" placeholder="e.g. FESTIVE20" style="text-transform:uppercase;"></div>
+      <div class="form-group"><label>Type</label><select id="dcType"><option value="flat">Flat Amount (₹)</option><option value="pct">Percentage (%)</option></select></div>
+      <div class="form-group"><label>Value</label><input id="dcValue" type="number" min="1" placeholder="50"></div>
+      <div class="form-group full"><label>Min Order (₹)</label><input id="dcMin" type="number" min="0" placeholder="0"></div>
+      <div class="form-group full"><label>Description (shown to customer)</label><input id="dcLabel" placeholder="Flat ₹50 off"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('discountModal')">Cancel</button><button class="btn btn-primary" onclick="saveDiscount()"><i class="fas fa-save"></i> Save Coupon</button></div>
+  </div>
+</div>
+
+<!-- Draft Order Modal -->
+<div class="modal" id="draftOrderModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('draftOrderModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Create Draft Order</h2>
+    <p class="modal-sub">Create an order manually (e.g. for a phone order).</p>
+    <div class="form-grid">
+      <div class="form-group"><label>Customer Name</label><input id="doName" placeholder="Full name"></div>
+      <div class="form-group"><label>Phone</label><input id="doPhone" placeholder="10-digit mobile" maxlength="10"></div>
+      <div class="form-group full"><label>Address</label><input id="doAddress" placeholder="Street, city, pincode"></div>
+      <div class="form-group full"><label>Product</label><select id="doProduct"></select></div>
+      <div class="form-group"><label>Quantity</label><input id="doQty" type="number" min="1" value="1"></div>
+      <div class="form-group"><label>Payment Method</label><select id="doPayment"><option value="COD">COD</option><option value="UPI">UPI</option></select></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('draftOrderModal')">Cancel</button><button class="btn btn-primary" onclick="saveDraftOrder()"><i class="fas fa-save"></i> Create Draft</button></div>
+  </div>
+</div>
+
+<!-- Collection Modal -->
+<div class="modal" id="collectionModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('collectionModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title" id="collectionModalTitle">Add Collection</h2>
+    <p class="modal-sub">Group products together for the storefront.</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Collection Name</label><input id="colName" placeholder="e.g. Festive Ghee Boxes"></div>
+      <div class="form-group full"><label>Description</label><textarea id="colDesc" rows="2" placeholder="Short description..."></textarea></div>
+      <div class="form-group full"><label>Select Products</label><div id="colProductsList" style="max-height:150px;overflow-y:auto;background:var(--bg);padding:10px;border-radius:var(--r-sm);border:1px solid var(--border-strong);"></div></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('collectionModal')">Cancel</button><button class="btn btn-primary" onclick="saveCollection()"><i class="fas fa-save"></i> Save Collection</button></div>
+  </div>
+</div>
+
+<!-- Gift Card Modal -->
+<div class="modal" id="giftCardModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('giftCardModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Generate Gift Card</h2>
+    <p class="modal-sub">Create a digital gift card code.</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Amount (₹)</label><input id="gcAmount" type="number" min="100" placeholder="500"></div>
+      <div class="form-group full"><label>Customer Email (Optional)</label><input id="gcEmail" type="email" placeholder="customer@example.com"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('giftCardModal')">Cancel</button><button class="btn btn-primary" onclick="saveGiftCard()"><i class="fas fa-check"></i> Generate</button></div>
+  </div>
+</div>
+
+<!-- Campaign Modal -->
+<div class="modal" id="campaignModal">
+  <div class="modal-box narrow">
+    <button class="modal-close" onclick="closeModal('campaignModal')"><i class="fas fa-times"></i></button>
+    <h2 class="modal-title">Create Campaign</h2>
+    <p class="modal-sub">Schedule or draft a WhatsApp / Email announcement.</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Campaign Name</label><input id="cmpName" placeholder="e.g. Ugadi Fresh Batch Alert"></div>
+      <div class="form-group"><label>Channel</label><select id="cmpType"><option value="WhatsApp">WhatsApp</option><option value="Email">Email</option></select></div>
+      <div class="form-group"><label>Status</label><select id="cmpStatus"><option value="Draft">Draft</option><option value="Sent">Sent</option></select></div>
+      <div class="form-group full"><label>Audience Size</label><input id="cmpSent" type="number" min="0" value="0"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('campaignModal')">Cancel</button><button class="btn btn-primary" onclick="saveCampaign()"><i class="fas fa-paper-plane"></i> Save Campaign</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/config.js?v=20261211"></script>
+<script src="/js/utils.js?v=20261211"></script>
+<script src="/js/admin/helpers.js?v=20261211"></script>
+<script src="/js/admin/auth.js?v=20261211"></script>
+<script src="/js/admin/dashboard.js?v=20261211"></script>
+<script src="/js/admin/shadowfax.js?v=20261211"></script>
+<script src="/js/admin/orders.js?v=20261211"></script>
+<script src="/js/admin/support.js?v=20261211"></script>
+<script src="/js/admin/products.js?v=20261211"></script>
+<script src="/js/admin/customers.js?v=20261211"></script>
+<script src="/js/admin/coupons.js?v=20261211"></script>
+<script src="/js/admin/settings.js?v=20261211"></script>
+<script src="/js/admin/boot.js?v=20261211"></script>
+</body>
+</html>

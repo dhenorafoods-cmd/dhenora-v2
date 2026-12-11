@@ -1,0 +1,29 @@
+# MANUAL database update. Run it only when SUPABASE-COMPLETE.sql changed.
+# Actions tab -> "Update database (manual)" -> Run workflow -> type YES.
+# Needs the repository secret SUPABASE_DB_URL (Supabase -> Connect -> Session pooler URI, with your DB password).
+name: Update database (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type YES to run backend/database/SUPABASE-COMPLETE.sql on the live database'
+        required: true
+        default: 'NO'
+
+jobs:
+  migrate:
+    if: github.event.inputs.confirm == 'YES'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SQL
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$DB_URL" || { echo "Add the SUPABASE_DB_URL secret first"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f backend/database/SUPABASE-COMPLETE.sql
+      - name: Verify
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f backend/database/VERIFY-DEPLOY.sql
