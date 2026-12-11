@@ -10,6 +10,7 @@ const adminRoutes = require('./routes/admin.routes');
 const ordersRoutes = require('./routes/orders.routes');
 const paymentsRoutes = require('./routes/payments.routes');
 const walletRoutes = require('./routes/wallet.routes');
+const notificationRoutes = require('./routes/notifications.routes');
 const shippingRoutes = require('./routes/shipping.routes');
 const operationsRoutes = require('./routes/operations.routes');
 const { httpError } = require('./utils/http');
@@ -82,7 +83,9 @@ app.get('/api/ready', async (_req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/admin/notifications', notificationRoutes.admin);
 app.use('/api/admin', adminRoutes);
+app.use('/api/notifications', notificationRoutes.customer);
 app.use('/api/orders', ordersRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/wallet', walletRoutes);

@@ -2,9 +2,11 @@ const jwt = require('jsonwebtoken');
 const { env, supabase } = require('../config/supabase');
 const { httpError } = require('../utils/http');
 
+// Standard Authorization header, or X-Session-Token as a fallback for proxies/edge workers that strip Authorization.
 function readToken(req) {
   const header = req.headers.authorization || '';
-  return header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (header.startsWith('Bearer ') && header.length > 7) return header.slice(7);
+  return String(req.headers['x-session-token'] || '').trim() || null;
 }
 
 function optionalAuth(req, res, next) {

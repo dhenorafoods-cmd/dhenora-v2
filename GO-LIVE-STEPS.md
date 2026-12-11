@@ -71,3 +71,11 @@ Follow `docs/CLOUDFLARE-AND-AUTOMATION.md`, parts 3 onward. Not needed to go liv
 - [ ] `/api/ready` ok · [ ] admin login works in Chrome · [ ] COD order e-mails arrive · [ ] sandbox payment completes and order appears
 - [ ] both cron jobs Trigger-Run OK and a file is in `dhenora-exports/nightly` · [ ] GitHub Actions green · [ ] Sentry DSN set
 - [ ] Cashfree and Shadowfax webhook URLs saved · [ ] production keys set only after tests pass
+
+---
+## V6.4 extra steps: notifications
+1. **Supabase → SQL Editor:** run `backend/database/migrations/018_notifications.sql` (or the whole `SUPABASE-COMPLETE.sql` again; it is safe to re-run). The last table must show `true` on all rows.
+2. **VAPID keys (for phone/desktop push):** on your computer, in `backend/`: `npm install` then `npm run vapid`. Add the two keys to Render → Environment (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`), plus `VAPID_SUBJECT=mailto:dhenorafoods@gmail.com`. Save (Render redeploys).
+3. **Deploy** `backend/` to Render and `frontend/` to Vercel (same repository folders as before).
+4. **Test:** (a) open dhenora.in/admin → bell appears top right → click "Turn on alerts on this device". (b) On the storefront, sign in, open the bell → "Turn on". (c) Place a test COD order: the admin bell shows "New order" within 20 seconds, and the customer gets "Order placed". (d) Admin → Growth → Notifications & Offers → send an Offer to Everyone: it shows in the customer bell and as a phone notification.
+5. iPhone: push works only after "Add to Home Screen" (iOS 16.4+).

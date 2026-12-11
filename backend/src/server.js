@@ -5,6 +5,9 @@ if (process.env.SENTRY_DSN) {
 }
 const app = require('./app');
 const { env } = require('./config/supabase');
-app.listen(env.port, '0.0.0.0', () => {
+const server = app.listen(env.port, '0.0.0.0', () => {
   console.log(`Dhenora API listening on port ${env.port}`);
 });
+// Browser push delivery loop (no-op unless VAPID keys are set) and graceful shutdown for clean deploys.
+require('./services/notification.service').startDispatcher();
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));

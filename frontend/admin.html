@@ -70,6 +70,7 @@
         <div class="sb-group-head" onclick="toggleGroup(this)"><i class="fas fa-chart-line"></i> Growth <i class="fas fa-chevron-down sb-arrow"></i></div>
         <div class="sb-sub">
           <a data-sec="campaigns" onclick="switchSection('campaigns')">Campaigns</a>
+          <a data-sec="notifications" onclick="switchSection('notifications')">Notifications &amp; Offers</a>
           <a data-sec="referrals" onclick="switchSection('referrals')">Referrals</a>
         </div>
       </div>
@@ -391,6 +392,26 @@
       <section class="section" id="sec-files">
         <div class="toolbar"><div class="tabs"><button class="tab active">Media Library</button></div></div>
         <div class="list-card"><h3>Uploaded Images</h3><div id="filesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;"></div></div>
+      </section>
+
+      <section class="section" id="sec-notifications">
+        <div class="toolbar"><div><h2>Notifications &amp; Offers</h2><p class="cell-muted">Alerts for you, and campaign / offer messages to customers (in the app bell and as phone push)</p></div></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Send a campaign or offer</h3>
+            <div class="form-grid" style="margin-top:12px;">
+              <div class="form-group"><label>Type</label><select id="ncKind"><option value="offer">Offer</option><option value="campaign">Campaign</option><option value="announcement">Announcement</option></select></div>
+              <div class="form-group"><label>Send to</label><select id="ncAudience"><option value="all">Everyone (customers and visitors)</option><option value="members">Plus members</option><option value="buyers">Past buyers</option><option value="new">New customers (last 30 days)</option></select></div>
+              <div class="form-group full"><label>Title</label><input id="ncTitle" maxlength="100" placeholder="e.g. Festival offer: 10% off ghee" oninput="DhenoraAdminNotif.preview()"></div>
+              <div class="form-group full"><label>Message</label><textarea id="ncBody" rows="3" maxlength="300" placeholder="Use code DHENORA100 for Rs 100 off orders above Rs 999" oninput="DhenoraAdminNotif.preview()"></textarea></div>
+              <div class="form-group full"><label>Link (optional)</label><input id="ncLink" placeholder="/#shop"></div>
+            </div>
+            <div class="nc-preview"><small>Preview</small><div id="ncPreview"><b>Your title</b><span>Your message appears here</span></div></div>
+            <button class="btn-primary" style="margin-top:12px" onclick="DhenoraAdminNotif.sendCampaign()"><i class="fas fa-paper-plane"></i> Send now</button>
+          </div>
+          <div class="chart-card"><h3>Your notification centre</h3><div class="cc-sub">New orders, payments, withdrawals, support tokens, refunds and sign-ups</div><div id="admNotifFeed" class="nf-feed"></div></div>
+        </div>
+        <div class="table-wrap" style="margin-top:16px;"><table class="data-table"><thead><tr><th>Sent</th><th>Type</th><th>Message</th><th>Audience</th><th>Recipients</th><th></th></tr></thead><tbody id="admCampaignHistory"></tbody></table></div>
       </section>
 
       <section class="section" id="sec-support">
@@ -816,6 +837,7 @@
 <script src="/js/admin/customers.js?v=20261211"></script>
 <script src="/js/admin/coupons.js?v=20261211"></script>
 <script src="/js/admin/settings.js?v=20261211"></script>
+<script src="/js/admin/notifications.js?v=20261212"></script>
 <script src="/js/admin/boot.js?v=20261211"></script>
 </body>
 </html>

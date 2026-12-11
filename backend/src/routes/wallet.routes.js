@@ -4,6 +4,7 @@ const { z } = require('zod');
 const { supabase } = require('../config/supabase');
 const { asyncRoute, httpError } = require('../utils/http');
 const { requireAuth } = require('../middleware/auth');
+const { mapWithdrawal } = require('../services/notification.service');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -212,6 +213,18 @@ const withdrawSchema = z.object({
   accountNumber: z.string().trim().min(6).max(30).optional(),
   ifsc: z.string().trim().min(11).max(11).optional()
 });
+
+// Full withdrawal history for the signed-in customer (newest first), payout details masked.
+router.get('/withdrawals', asyncRoute(async (req, res) => {
+  const { data, error } = await supabase.from('withdrawal_requests')
+    .select('id,amount,method,status,utr,payout_details,created_at,updated_at')
+    .eq('customer_id', req.auth.sub).order('created_at', { ascending: false }).limit(100);
+  if (error) throw httpError(500, 'Could not load withdrawal history');
+  const items = (data || []).map(mapWithdrawal);
+  const sum = (st) => items.filter((w) => w.status === st).reduce((t, w) => t + w.amount, 0);
+  res.set('Cache-Control', 'no-store');
+  res.json({ items, totals: { pending: sum('Pending') + sum('Approved'), transferred: sum('Transferred'), rejected: sum('Rejected') } });
+}));
 
 router.post('/withdraw', asyncRoute(async (req, res) => {
   const parsedWithdrawal = withdrawSchema.safeParse(req.body || {});

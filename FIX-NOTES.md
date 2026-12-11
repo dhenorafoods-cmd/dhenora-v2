@@ -44,3 +44,14 @@ Test: open `https://dhenora.in/api/public/storefront` → shows your products. T
 - Continue with Google: button label now always "Continue with Google"; waits for Google's script instead of staying hidden if it loads late.
 - Fixed admin Settings -> Google Sign-In: the Client ID check had a regex typo (`\\.`) and rejected every valid ID, so the Save button never worked. Messages updated (no redeploy needed after saving).
 - New `docs/GOOGLE-SIGNIN-SETUP.md`: Google Cloud Console steps, origins to enter, publishing, troubleshooting.
+
+## V6.4 – Notifications, wallet withdrawal history, sign-in hardening
+**Notifications (customers and admin)**
+- New tables `notifications`, `campaigns`, `push_subscriptions` + database triggers (`backend/database/migrations/018_notifications.sql`, also inside `SUPABASE-COMPLETE.sql`). Every event creates a notification automatically, whichever code path caused it.
+- **Admin gets:** new order, payment received, order cancelled/delivered/awaiting confirmation, referral/wallet withdrawal request, new support token, customer reply on a token, new customer, refund started/failed. Bell + live feed in the admin top bar (checked every 20 s), sound, desktop alert, and phone/desktop push even when the tab is closed.
+- **Customers get:** order placed / payment / every status change, withdrawal requested / transferred (with UTR) / rejected, wallet credits (referral rewards, refunds, adjustments) and expiries, support replies and ticket status, refund result, plus **campaign and offer** messages. Bell + list in the storefront header, "Turn on notifications" button, browser push.
+- **Admin → Growth → Notifications & Offers:** send an Offer / Campaign / Announcement to Everyone, Plus members, Past buyers or New customers; history with delete.
+- Push needs VAPID keys: run `npm run vapid` in `backend/`, put `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` on Render. Without them everything still works in-app.
+- `frontend/sw.js` is a notification-only service worker (no caching).
+**Wallet withdrawal history:** new `GET /api/wallet/withdrawals` and a "Withdrawal history" card under the wallet (amount, method, masked payout details, requested/updated dates, UTR, status, totals).
+**Sign-in hardening (Chrome):** token kept in memory if Chrome blocks storage; old token no longer sent to sign-in calls; second header `X-Session-Token` (the edge Worker strips only `x-dhenora-*`); social icons centred; bottom navigation always visible on phones and the installed app.

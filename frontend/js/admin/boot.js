@@ -61,6 +61,7 @@ const SECTION_META = {
   customers: { title: 'Customers', sub: 'Everyone who has ordered from Dhenora' },
   segments: { title: 'Segments', sub: 'Filter customers by value and behavior' },
   campaigns: { title: 'Campaigns', sub: 'Email and WhatsApp marketing blasts' },
+  notifications: { title: 'Notifications & Offers', sub: 'Live alerts and customer campaign / offer messages' },
   referrals: { title: 'Referrals & Payouts', sub: 'Track Customer A -> B, C, D referrals & UPI/Bank transfers' },
   discounts: { title: 'Discounts', sub: 'Manage coupon codes' },
   support: { title: 'Support Tickets', sub: 'Customer queries and support replies' },
@@ -147,6 +148,7 @@ function switchSection(name) {
   if (name === 'customers') renderCustomers();
   if (name === 'segments') renderSegments();
   if (name === 'campaigns') renderCampaigns();
+  if (name === 'notifications' && window.DhenoraAdminNotif) DhenoraAdminNotif.loadSection();
   if (name === 'referrals') renderReferrals();
   if (name === 'discounts') renderDiscounts();
   if (name === 'support') loadSupportTickets();

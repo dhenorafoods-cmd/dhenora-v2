@@ -1586,13 +1586,20 @@ function apiBase() {
   const cfg = window.DHENORA_CONFIG || {};
   return String(cfg.API_BASE || cfg.apiBaseUrl || '/api').replace(/\/$/, '');
 }
-function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } }
-function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {} }
+// Browser-proof token storage: if the browser blocks or fills localStorage (seen in Chrome), the token
+// stays in memory for this page session instead of silently failing.
+let memToken = '';
+function getToken() { if (memToken) return memToken; try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } }
+function setToken(t) {
+  memToken = t || '';
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* memory copy still works */ }
+}
 
 async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  const token = getToken();
-  if (token) headers.Authorization = 'Bearer ' + token;
+  // Never send an old token to the sign-in endpoints; send a second header (X-Session-Token; the edge Worker strips only x-dhenora-*) in case a proxy strips Authorization.
+  const token = /^\/auth\/(login|register|google|password|forgot|reset)/.test(path) ? '' : getToken();
+  if (token) { headers.Authorization = 'Bearer ' + token; headers['X-Session-Token'] = token; }
   let res;
   try {
     res = await fetch(apiBase() + path, {

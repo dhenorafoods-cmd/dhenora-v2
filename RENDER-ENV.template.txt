@@ -48,3 +48,9 @@ CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 GSTIN=
 EDGE_SHARED_SECRET=            (only after the Cloudflare Worker is live)
+
+# ---- Notifications (V6.4) ----
+# Run "npm run vapid" in the backend folder once, then paste both keys here.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:dhenorafoods@gmail.com

@@ -40,6 +40,10 @@ function getEnv() {
     // used only when the shopper did not share a map location (default: Mangaluru city pincodes)
     localPincodes: (process.env.LOCAL_PINCODES || '575001-575030').trim(),
     localDeliveryRadiusKm: Math.max(1, Math.min(100, Number(process.env.LOCAL_DELIVERY_RADIUS_KM || 15))),
+    // Browser push notifications (Web Push). Generate keys once with: npm run vapid
+    vapidPublicKey: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+    vapidPrivateKey: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+    vapidSubject: (process.env.VAPID_SUBJECT || 'mailto:' + (process.env.ADMIN_EMAIL || 'admin@dhenora.in')).trim(),
     cashfreeEnv: (process.env.CASHFREE_ENV || 'sandbox').toLowerCase() === 'production' ? 'production' : 'sandbox',
     cashfreeClientId: process.env.CASHFREE_CLIENT_ID || '',
     cashfreeClientSecret: process.env.CASHFREE_CLIENT_SECRET || '',

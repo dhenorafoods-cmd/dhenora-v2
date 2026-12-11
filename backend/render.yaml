@@ -37,6 +37,12 @@ services:
         value: "false"
       # Architecture: Vercel (dhenora.in + dhenora.in/admin) -> Render (this API) -> Supabase.
       # Vercel forwards the visitor address in X-Vercel-Forwarded-For; trust it so rate limits are per visitor.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:dhenorafoods@gmail.com
       - key: TRUST_VERCEL_CLIENT_IP
         value: "true"
       # Optional, leave blank: only for a trusted edge proxy that sends a shared secret. Not used with Vercel -> Render.

@@ -16,7 +16,8 @@
     "weekly-export": "node scripts/weekly-export.cjs",
     "smoke": "node scripts/smoke.cjs",
     "check": "node scripts/check-integration.cjs",
-    "nightly-backup": "node scripts/weekly-export.cjs"
+    "nightly-backup": "node scripts/weekly-export.cjs",
+    "vapid": "node -e \"const k=require('web-push').generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey+'\\nVAPID_PRIVATE_KEY='+k.privateKey)\""
   },
   "dependencies": {
     "@sentry/node": "^11.26.0",
@@ -29,6 +30,7 @@
     "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
+    "web-push": "^4.0.0",
     "zod": "^4.1.12"
   }
 }
